@@ -69,7 +69,7 @@ def verify_report(state: ResearchState) -> dict:
     - final_report
     """
 
-    # llm = get_llm()
+    llm = get_llm()
 
     verification_prompt = REPORT_VERIFICATION_PROMPT.format(
         draft_report=state.get("draft_report", ""),

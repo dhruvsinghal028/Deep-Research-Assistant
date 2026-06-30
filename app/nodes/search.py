@@ -1,12 +1,6 @@
-"""Search execution node."""
+"""Search execution node.
 
-# TODO: Implement search integration
-
-"""
-Web search node.
-
-This node executes web search queries using the search service.
-For MVP, the search service will call Exa.
+This node executes web search queries using the Exa search service.
 """
 
 from app.graph.state import ResearchState
@@ -30,6 +24,7 @@ def run_web_search(state: ResearchState) -> dict:
     search_queries = state.get("search_queries", [])
     search_budget = state.get("search_budget", {})
     research_route = state.get("research_route", "general_route")
+    freshness_requirement = state.get("freshness_requirement", "recent_preferred")
 
     max_results_per_query = search_budget.get("max_results_per_query", 5)
 
@@ -42,6 +37,7 @@ def run_web_search(state: ResearchState) -> dict:
             query=query,
             num_results=max_results_per_query,
             route=research_route,
+            freshness_requirement=freshness_requirement,
         )
 
         all_results.append(

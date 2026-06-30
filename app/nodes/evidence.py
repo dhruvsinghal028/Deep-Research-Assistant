@@ -1,9 +1,4 @@
-"""Evidence extraction and synthesis node."""
-
-# TODO: Implement evidence extraction logic
-
-"""
-Evidence analysis nodes.
+"""Evidence extraction and synthesis node.
 
 This file contains:
 - analyse_evidence

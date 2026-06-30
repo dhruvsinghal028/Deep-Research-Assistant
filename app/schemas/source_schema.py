@@ -1,12 +1,6 @@
-"""Source and document schemas."""
-
-# TODO: Define source schemas
-
 """
 Pydantic schemas for source selection, extraction, scoring, and deduplication.
 """
-
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -14,10 +8,32 @@ from pydantic import BaseModel, Field
 class SourceCandidate(BaseModel):
     """
     A potentially useful source selected from raw search results.
+
+    This schema is used by the source selection node.
     """
 
-    source_id: str = Field(
-        description="Unique identifier for the source, such as S1."
+    source_id: str | None = Field(
+        default=None,
+        description=(
+            "Optional unique identifier for the source, such as S1. "
+            "If missing, the graph can generate one later."
+        ),
+    )
+
+    task_id: str | None = Field(
+        default=None,
+        description=(
+            "Primary task_id from the raw search result group that this source supports. "
+            "Example: T1, T2, T3."
+        ),
+    )
+
+    supported_task_ids: list[str] = Field(
+        default_factory=list,
+        description=(
+            "List of task IDs this source can support. "
+            "Use this when one source is useful for multiple research tasks."
+        ),
     )
 
     title: str = Field(
@@ -28,12 +44,12 @@ class SourceCandidate(BaseModel):
         description="URL of the source."
     )
 
-    snippet: Optional[str] = Field(
+    snippet: str | None = Field(
         default=None,
         description="Short snippet or preview text from the source.",
     )
 
-    content: Optional[str] = Field(
+    content: str | None = Field(
         default=None,
         description="Available source content, if already provided by the search API.",
     )
@@ -43,7 +59,7 @@ class SourceCandidate(BaseModel):
         description="Important highlights or excerpts from the source, if available.",
     )
 
-    published_date: Optional[str] = Field(
+    published_date: str | None = Field(
         default=None,
         description="Published or updated date of the source, if available.",
     )
@@ -59,17 +75,33 @@ class SourceSelectionList(BaseModel):
     """
 
     sources: list[SourceCandidate] = Field(
-        description="List of selected sources."
+        description="List of selected evidence-ready source candidates."
     )
 
 
 class ScoredSource(BaseModel):
     """
     A source after scoring and deduplication.
+
+    This schema is used after selected sources are normalised into extracted_sources.
     """
 
     source_id: str = Field(
         description="Unique identifier for the source."
+    )
+
+    task_id: str | None = Field(
+        default=None,
+        description=(
+            "Primary task_id this source supports, if available."
+        ),
+    )
+
+    supported_task_ids: list[str] = Field(
+        default_factory=list,
+        description=(
+            "List of task IDs this source supports, if available."
+        ),
     )
 
     title: str = Field(
@@ -96,7 +128,7 @@ class ScoredSource(BaseModel):
         description="Score from 0 to 1 representing source credibility.",
     )
 
-    freshness_score: Optional[float] = Field(
+    freshness_score: float | None = Field(
         default=None,
         ge=0,
         le=1,

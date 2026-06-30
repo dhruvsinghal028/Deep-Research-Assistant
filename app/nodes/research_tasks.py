@@ -57,7 +57,7 @@ def decompose_plan_into_tasks(state: ResearchState) -> dict:
 
 def generate_search_queries(state: ResearchState) -> dict:
     """
-    Generate search queries for each research task.
+    Generate search queries for tasks where web_search_needed is true.
 
     Reads:
     - user_query
@@ -65,50 +65,56 @@ def generate_search_queries(state: ResearchState) -> dict:
     - constraints
     - research_route
     - freshness_requirement
+    - search_budget
 
     Writes:
     - search_queries
     """
 
-    # llm = get_llm()
+    max_queries = state.get("search_budget", {}).get("max_queries", 4)
+
+    search_needed_tasks = [
+        task
+        for task in state.get("research_tasks", [])
+        if task.get("web_search_needed") is True
+    ]
 
     prompt = SEARCH_QUERY_GENERATION_PROMPT.format(
         user_query=state["user_query"],
         research_route=state["research_route"],
         freshness_requirement=state["freshness_requirement"],
         constraints=state.get("constraints", {}),
-        research_tasks=state["research_tasks"],
+        research_tasks=search_needed_tasks,
+        max_queries=max_queries,
     )
 
     result = get_structured_llm(SearchQueryList).invoke(prompt)
 
-    return {
-        "search_queries": [query.model_dump() for query in result.queries]
-    }
+    queries = [query.model_dump() for query in result.queries]
 
+    return {
+        "search_queries": queries[:max_queries]
+    }
 
 def apply_search_budget(state: ResearchState) -> dict:
     """
     Apply fixed MVP search budget.
 
     Reads:
-    - search_queries
     - research_route
 
     Writes:
-    - search_queries
     - search_budget
 
     MVP note:
-    We are not using quick/deep modes yet.
-    This node keeps the search cost controlled.
+    This node sets the search budget before search queries are generated.
+    The query generation node uses this budget to limit generated queries.
     """
 
     route = state.get("research_route", "general_route")
-    search_queries = state.get("search_queries", [])
 
     default_budget = {
-        "max_queries": 4,
+        "max_queries": 6,
         "max_results_per_query": 5,
         "max_sources_to_extract": 6,
         "max_followup_rounds": 1,
@@ -116,7 +122,7 @@ def apply_search_budget(state: ResearchState) -> dict:
 
     route_budget_overrides = {
         "product_route": {
-            "max_queries": 4,
+            "max_queries": 6,
             "max_results_per_query": 5,
             "max_sources_to_extract": 6,
             "max_followup_rounds": 1,
@@ -134,7 +140,7 @@ def apply_search_budget(state: ResearchState) -> dict:
             "max_followup_rounds": 1,
         },
         "travel_route": {
-            "max_queries": 4,
+            "max_queries": 5,
             "max_results_per_query": 5,
             "max_sources_to_extract": 6,
             "max_followup_rounds": 1,
@@ -143,13 +149,10 @@ def apply_search_budget(state: ResearchState) -> dict:
     }
 
     budget = route_budget_overrides.get(route, default_budget)
-    trimmed_queries = search_queries[: budget["max_queries"]]
 
     return {
-        "search_budget": budget,
-        "search_queries": trimmed_queries,
+        "search_budget": budget
     }
-
 
 def generate_followup_queries(state: ResearchState) -> dict:
     """
@@ -159,26 +162,33 @@ def generate_followup_queries(state: ResearchState) -> dict:
     - gap_check
     - analysis
     - constraints
+    - search_budget
 
     Writes:
     - search_queries
     - followup_round
     """
 
-    # llm = get_llm()
-
     current_followup_round = state.get("followup_round", 0)
+
+    max_queries = min(
+        2,
+        state.get("search_budget", {}).get("max_queries", 5),
+    )
 
     prompt = FOLLOWUP_QUERY_GENERATION_PROMPT.format(
         user_query=state["user_query"],
         constraints=state.get("constraints", {}),
         analysis=state.get("analysis", {}),
         gap_check=state.get("gap_check", {}),
+        max_queries=max_queries,
     )
 
     result = get_structured_llm(SearchQueryList).invoke(prompt)
 
+    queries = [query.model_dump() for query in result.queries]
+
     return {
-        "search_queries": [query.model_dump() for query in result.queries],
+        "search_queries": queries[:max_queries],
         "followup_round": current_followup_round + 1,
     }

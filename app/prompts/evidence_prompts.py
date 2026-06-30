@@ -1,7 +1,3 @@
-"""Evidence extraction prompt templates."""
-
-# TODO: Define prompts for evidence extraction and verification
-
 """
 Prompt templates for evidence analysis and gap checking.
 

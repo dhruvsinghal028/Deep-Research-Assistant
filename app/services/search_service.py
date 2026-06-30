@@ -1,7 +1,5 @@
 """Unified search service orchestrating multiple search providers."""
 
-# TODO: Implement search orchestration logic
-
 
 """
 Generic search service.
@@ -26,6 +24,7 @@ def search_web(
     query: str,
     num_results: int = 5,
     route: str = "general_route",
+    freshness_requirement: str = "recent_preferred",
 ) -> list[dict[str, Any]]:
     """
     Search the web using the appropriate provider for the route.
@@ -37,6 +36,8 @@ def search_web(
             Number of results to return.
         route:
             Internal research route, such as product_route or academic_route.
+        freshness_requirement:
+            How fresh the results should be.
 
     Returns:
         List of normalised search results.
@@ -57,4 +58,5 @@ def search_web(
     return exa_search(
         query=query,
         num_results=num_results,
+        freshness_requirement=freshness_requirement,
     )

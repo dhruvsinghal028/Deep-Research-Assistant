@@ -1,7 +1,3 @@
-"""Research execution schemas."""
-
-# TODO: Define research execution schemas
-
 """
 Pydantic schemas for research tasks and search queries.
 
@@ -11,7 +7,6 @@ These schemas are used after the plan is approved by the human.
 from typing import Literal
 
 from pydantic import BaseModel, Field
-
 
 class ResearchTask(BaseModel):
     """
@@ -30,6 +25,17 @@ class ResearchTask(BaseModel):
         description="Priority level of the task."
     )
 
+    web_search_needed: bool = Field(
+        description=(
+            "Whether this task requires fresh or external web data. "
+            "Set to false for reasoning, filtering, ranking, synthesis, or formatting tasks."
+        )
+    )
+
+    search_reason: str | None = Field(
+        default=None,
+        description="Brief reason explaining why web search is or is not needed."
+    )
 
 class ResearchTaskList(BaseModel):
     """
