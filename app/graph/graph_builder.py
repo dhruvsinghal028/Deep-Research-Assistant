@@ -222,16 +222,16 @@ def build_research_graph():
 
     builder.add_edge(
         "decompose_plan_into_tasks",
-        "generate_search_queries",
-    )
-
-    builder.add_edge(
-        "generate_search_queries",
         "apply_search_budget",
     )
 
     builder.add_edge(
         "apply_search_budget",
+        "generate_search_queries",
+    )
+
+    builder.add_edge(
+        "generate_search_queries",
         "run_web_search",
     )
 
@@ -273,10 +273,9 @@ def build_research_graph():
         },
     )
 
-    # If follow-up queries are generated, go back into the search flow.
     builder.add_edge(
         "generate_followup_queries",
-        "apply_search_budget",
+        "run_web_search",
     )
 
     # =========================================================

@@ -32,6 +32,13 @@ def route_research_type(state: ResearchState) -> dict:
         "general_search": "general_route",
     }
 
+    # return {
+    #     "research_route": route_map.get(query_type, "general_route")
+    # }
+
+    if query_type not in route_map:
+        raise ValueError(f"Unsupported query_type: {query_type}")
+    
     return {
-        "research_route": route_map.get(query_type, "general_route")
+    "research_route": route_map[query_type]
     }

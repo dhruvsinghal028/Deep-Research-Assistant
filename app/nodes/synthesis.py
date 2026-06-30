@@ -1,9 +1,4 @@
-"""Research synthesis node."""
-
-# TODO: Implement research synthesis logic
-
-"""
-Synthesis node.
+"""Research synthesis node.
 
 This node combines evidence and analysis into final reasoning.
 """
