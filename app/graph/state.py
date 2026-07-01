@@ -1,8 +1,3 @@
-"""LangGraph state definition."""
-
-# TODO: Define state schema using TypedDict or BaseModel
-
-
 """
 State definition for the Deep Research Assistant LangGraph workflow.
 
