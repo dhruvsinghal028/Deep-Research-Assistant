@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     exa_api_key: str
     exa_search_endpoint: str = "https://api.exa.ai/search"
 
+
+    # LangGraph checkpoint persistence configuration
+    database_url: str | None = None
+    checkpoint_backend: str = "postgres"
+    checkpoint_setup_on_start: bool = True
+
     # Optional LangSmith / LangChain tracing configuration
     # Not required for MVP.
     # langchain_tracing_v2: str | None = None

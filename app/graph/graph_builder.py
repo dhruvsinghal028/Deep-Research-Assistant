@@ -1,8 +1,5 @@
 """LangGraph workflow graph construction."""
 
-# TODO: Build the research workflow graph
-
-
 """
 LangGraph builder for the Deep Research Assistant workflow.
 
@@ -11,18 +8,19 @@ This file wires together:
 - nodes
 - edges
 - conditional routing
-- checkpointer
+- PostgreSQL-backed checkpointer
 
-MVP note:
-We are using InMemorySaver for now because human interrupts require a checkpointer.
-Long-term persistence with PostgresSaver/Neon will be added later as an enhancement.
+Current persistence note:
+We use a Neon/PostgreSQL-backed LangGraph checkpointer so that
+human-in-the-loop interrupts can be resumed using the same session_id/thread_id,
+even after the server restarts.
 """
 
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 
 from app.graph.edges import route_after_gap_check, route_after_plan_review
 from app.graph.state import ResearchState
+from app.memory.checkpointer import get_checkpointer
 
 from app.nodes.evidence import analyse_evidence, gap_check
 from app.nodes.human_review import human_plan_review_interrupt
@@ -62,8 +60,8 @@ def build_research_graph():
 
     Research flow:
     -> decompose_plan_into_tasks
-    -> generate_search_queries
     -> apply_search_budget
+    -> generate_search_queries
     -> run_web_search
     -> select_best_sources
     -> extract_source_content
@@ -72,7 +70,7 @@ def build_research_graph():
     -> gap_check
 
     Gap decision:
-    - need more research -> generate_followup_queries -> apply_search_budget
+    - need more research -> generate_followup_queries -> run_web_search
     - enough evidence -> synthesise_findings
 
     Final flow:
@@ -303,13 +301,11 @@ def build_research_graph():
     )
 
     # =========================================================
-    # Compile graph
+    # Compile graph with PostgreSQL checkpointer
     # =========================================================
 
-    checkpointer = InMemorySaver()
-
     graph = builder.compile(
-        checkpointer=checkpointer,
+        checkpointer=get_checkpointer(),
     )
 
     return graph
