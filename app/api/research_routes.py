@@ -1,34 +1,44 @@
-"""Research API endpoints."""
-
-# TODO: Implement research query endpoints
-
-
 """
 Research API routes.
 
-This file exposes the active MVP endpoints:
+This file exposes one active endpoint:
 
-POST /research/start
-POST /research/resume
+POST /research
 
-/start:
-    Starts a new research workflow and should normally return a plan review
-    interrupt.
+The endpoint supports two modes:
 
-/resume:
-    Resumes a paused workflow after human decision:
-    - EDIT_PLAN
-    - START_RESEARCH
+1. Start mode:
+    Provide user_query.
+    Optional session_id can be provided. If omitted, the API generates one.
 
-MVP note:
-We use InMemorySaver in the graph, so the graph instance must remain alive
-between /start and /resume calls. Therefore, the graph is created once at
-module import time.
+2. Resume mode:
+    Provide session_id and decision.
+    decision is passed back into LangGraph using Command(resume=...).
 
-Important limitation:
-Because the MVP uses in-memory checkpointing, session state is lost when the
-FastAPI server restarts. Persistent session continuation will be added later
-with PostgresSaver / Neon PostgreSQL.
+Examples:
+
+Start research:
+{
+    "user_query": "Find best ASICS running shoes under ₹5000 in India",
+    "session_id": "test101"
+}
+
+Resume with edited plan:
+{
+    "session_id": "test101",
+    "decision": {
+        "action": "EDIT_PLAN",
+        "feedback": "Also include Amazon and Flipkart reviews."
+    }
+}
+
+Resume and start actual research:
+{
+    "session_id": "test101",
+    "decision": {
+        "action": "START_RESEARCH"
+    }
+}
 """
 
 from typing import Any
@@ -37,57 +47,87 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from langchain_core.messages import BaseMessage
 from langgraph.types import Command
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.graph.graph_builder import build_research_graph
 
+
 router = APIRouter()
 
-# Important:
-# Keep a single graph instance alive so InMemorySaver can retain checkpoints
-# for interrupt/resume during the app process lifetime.
+# Keep one graph instance alive at application level.
+# With the PostgreSQL-backed checkpointer, checkpoints are persisted by thread_id.
 graph = build_research_graph()
 
 
-class StartResearchRequest(BaseModel):
+class ResearchRequest(BaseModel):
     """
-    Request body for starting a new research workflow.
+    Request body for the unified research endpoint.
+
+    Start mode:
+        Provide user_query.
+
+    Resume mode:
+        Provide session_id and decision.
+
+    Rules:
+        - Provide either user_query or decision.
+        - Do not provide both user_query and decision.
+        - session_id is required when decision is provided.
+        - session_id is optional when user_query is provided.
     """
 
-    user_query: str = Field(
-        description="The user's research query."
+    user_query: str | None = Field(
+        default=None,
+        description="The user's research query. Provide this to start research.",
     )
 
     session_id: str | None = Field(
         default=None,
         description=(
-            "Optional runtime session ID. If omitted, the API generates one. "
-            "For MVP this maps to LangGraph thread_id."
+            "Session/thread ID. Optional for starting research. "
+            "Required for resuming research."
         ),
     )
 
-
-class ResumeResearchRequest(BaseModel):
-    """
-    Request body for resuming a paused research workflow.
-    """
-
-    session_id: str = Field(
-        description="The same session_id returned by /research/start."
-    )
-
-    decision: dict[str, Any] = Field(
+    decision: dict[str, Any] | None = Field(
+        default=None,
         description=(
-            "Human review decision. Example: "
-            "{'action': 'START_RESEARCH'} or "
+            "Human review decision used to resume a paused workflow. "
+            "Example: {'action': 'START_RESEARCH'} or "
             "{'action': 'EDIT_PLAN', 'feedback': '...'}"
         ),
     )
 
+    @model_validator(mode="after")
+    def validate_start_or_resume(self) -> "ResearchRequest":
+        """
+        Validate that the request is either start mode or resume mode.
+        """
+
+        has_user_query = bool(self.user_query and self.user_query.strip())
+        has_decision = self.decision is not None
+
+        if has_user_query and has_decision:
+            raise ValueError(
+                "Provide either user_query to start research or decision to resume research, not both."
+            )
+
+        if not has_user_query and not has_decision:
+            raise ValueError(
+                "Provide user_query to start research or decision to resume research."
+            )
+
+        if has_decision and not self.session_id:
+            raise ValueError(
+                "session_id is required when resuming research with decision."
+            )
+
+        return self
+
 
 def _generate_session_id() -> str:
     """
-    Generate a lightweight runtime session ID for MVP.
+    Generate a lightweight runtime session ID.
     """
 
     return f"session_{uuid4().hex[:12]}"
@@ -105,11 +145,11 @@ def _serialise_value(value: Any) -> Any:
     """
 
     if isinstance(value, BaseMessage):
-        return value.model_dump()
+        return _serialise_value(value.model_dump())
 
     if hasattr(value, "model_dump"):
         try:
-            return value.model_dump()
+            return _serialise_value(value.model_dump())
         except Exception:
             pass
 
@@ -139,7 +179,8 @@ def _serialise_value(value: Any) -> Any:
 
 
 def _extract_interrupt_payloads(result: dict[str, Any]) -> list:
-    """Extract interrupt payloads from a LangGraph result.
+    """
+    Extract interrupt payloads from a LangGraph result.
 
     LangGraph usually returns interrupts under the '__interrupt__' key.
     """
@@ -177,6 +218,7 @@ def _build_api_response(
             "status": "interrupted",
             "interrupts": interrupt_payloads,
             "state": _serialise_value(state_without_interrupts),
+            "final_report": None,
         }
 
     final_report = graph_result.get("final_report")
@@ -191,14 +233,9 @@ def _build_api_response(
     }
 
 
-@router.post("/start")
-def start_research(request: StartResearchRequest) -> dict[str, Any]:
+def _start_research(request: ResearchRequest) -> dict[str, Any]:
     """
     Start a new research workflow.
-
-    Expected result:
-    The graph should usually pause at the human plan review interrupt and
-    return the generated plan.
     """
 
     session_id = request.session_id or _generate_session_id()
@@ -216,44 +253,20 @@ def start_research(request: StartResearchRequest) -> dict[str, Any]:
         }
     }
 
-    try:
-        result = graph.invoke(
-            initial_state,
-            config=config,
-        )
+    result = graph.invoke(
+        initial_state,
+        config=config,
+    )
 
-        return _build_api_response(
-            session_id=session_id,
-            graph_result=result,
-        )
-
-    except Exception as exc:
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "message": "Failed to start research workflow.",
-                "error": str(exc),
-            },
-        ) from exc
+    return _build_api_response(
+        session_id=session_id,
+        graph_result=result,
+    )
 
 
-@router.post("/resume")
-def resume_research(request: ResumeResearchRequest) -> dict[str, Any]:
+def _resume_research(request: ResearchRequest) -> dict[str, Any]:
     """
-    Resume a paused research workflow.
-
-    Example decision payloads:
-
-    Start research:
-    {
-        "action": "START_RESEARCH"
-    }
-
-    Edit plan:
-    {
-        "action": "EDIT_PLAN",
-        "feedback": "Also include Amazon and Flipkart reviews."
-    }
+    Resume a paused research workflow using a human decision.
     """
 
     config = {
@@ -262,22 +275,57 @@ def resume_research(request: ResumeResearchRequest) -> dict[str, Any]:
         }
     }
 
-    try:
-        result = graph.invoke(
-            Command(resume=request.decision),
-            config=config,
-        )
+    result = graph.invoke(
+        Command(resume=request.decision),
+        config=config,
+    )
 
-        return _build_api_response(
-            session_id=request.session_id,
-            graph_result=result,
-        )
+    return _build_api_response(
+        session_id=request.session_id,
+        graph_result=result,
+    )
+
+
+@router.post("")
+def research(request: ResearchRequest) -> dict[str, Any]:
+    """
+    Unified research endpoint.
+
+    Start research:
+    {
+        "user_query": "Find best ASICS running shoes under ₹5000 in India",
+        "session_id": "test101"
+    }
+
+    Resume research:
+    {
+        "session_id": "test101",
+        "decision": {
+            "action": "START_RESEARCH"
+        }
+    }
+
+    Edit plan:
+    {
+        "session_id": "test101",
+        "decision": {
+            "action": "EDIT_PLAN",
+            "feedback": "Also include Amazon and Flipkart reviews."
+        }
+    }
+    """
+
+    try:
+        if request.user_query:
+            return _start_research(request)
+
+        return _resume_research(request)
 
     except Exception as exc:
         raise HTTPException(
             status_code=500,
             detail={
-                "message": "Failed to resume research workflow.",
+                "message": "Failed to run research workflow.",
                 "error": str(exc),
             },
         ) from exc
