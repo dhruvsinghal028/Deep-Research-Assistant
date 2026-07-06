@@ -1,10 +1,4 @@
-"""Report generation node."""
-
-# TODO: Implement report generation
-
-
-"""
-Report generation nodes.
+"""Report generation node.
 
 This file contains:
 - write_report
@@ -50,9 +44,7 @@ def write_report(state: ResearchState) -> dict:
 
     response = llm.invoke(prompt)
 
-    return {
-        "draft_report": response.content
-    }
+    return {"draft_report": response.content}
 
 
 def verify_report(state: ResearchState) -> dict:
@@ -80,9 +72,7 @@ def verify_report(state: ResearchState) -> dict:
     # verification = llm.with_structured_output(ReportVerification).invoke(
     #     verification_prompt
     # )
-    verification = get_structured_llm(ReportVerification).invoke(
-        verification_prompt
-    )
+    verification = get_structured_llm(ReportVerification).invoke(verification_prompt)
 
     if verification.has_critical_issues:
         fix_prompt = REPORT_CORRECTION_PROMPT.format(
@@ -115,8 +105,4 @@ def final_output(state: ResearchState) -> dict:
 
     final_report = state.get("final_report", "")
 
-    return {
-        "conversation_messages": [
-            AIMessage(content=final_report)
-        ]
-    }
+    return {"conversation_messages": [AIMessage(content=final_report)]}

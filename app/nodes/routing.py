@@ -1,9 +1,4 @@
-"""Research task routing node."""
-
-# TODO: Implement research task routing logic
-
-"""
-Research routing node.
+"""Research task routing node.
 
 This node maps the classified query type to an internal research route.
 """
@@ -38,7 +33,5 @@ def route_research_type(state: ResearchState) -> dict:
 
     if query_type not in route_map:
         raise ValueError(f"Unsupported query_type: {query_type}")
-    
-    return {
-    "research_route": route_map[query_type]
-    }
+
+    return {"research_route": route_map[query_type]}

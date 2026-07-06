@@ -1,7 +1,3 @@
-# """LLM integration service for AzureOpenAI and LangChain."""
-
-# # TODO: Implement LLM service with prompt templates and chain calling
-
 """
 LLM service.
 
@@ -15,11 +11,9 @@ from functools import lru_cache
 from typing import TypeVar
 
 from langchain_openai import AzureChatOpenAI
-
 from pydantic import BaseModel
 
 from app.config import settings
-
 
 StructuredModelT = TypeVar("StructuredModelT", bound=BaseModel)
 

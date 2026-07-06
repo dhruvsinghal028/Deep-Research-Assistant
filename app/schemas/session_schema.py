@@ -1,8 +1,3 @@
-"""Session and continuation schemas."""
-
-# TODO: Define session and continuation schemas
-
-
 """
 Pydantic schemas for session management.
 

@@ -1,22 +1,17 @@
 """
-State definition for the Deep Research Assistant LangGraph workflow.
+State definition:
 
 This file defines the shared graph state used across all nodes.
 Each node reads from and writes to this state as the workflow progresses.
 
-MVP note:
-- This state is designed for the current single-session MVP.
-- Long-term memory, Neon PostgreSQL, pgvector, and thread continuation
-  will be added later as enhancements.
 """
 
-from typing import Any, Literal, Optional, TypedDict
-from typing_extensions import Annotated
-
 import operator
+from typing import Any, Literal, Optional, TypedDict
 
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
+from typing_extensions import Annotated
 
 
 class ResearchState(TypedDict, total=False):

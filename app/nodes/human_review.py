@@ -1,10 +1,4 @@
-"""Human review and approval node."""
-
-# TODO: Implement human review node with interrupts
-
-"""
-Human review node.
-
+"""Human review and approval node.
 This node pauses graph execution and asks the user to review the generated plan.
 """
 
@@ -46,6 +40,4 @@ def human_plan_review_interrupt(state: ResearchState) -> dict:
         }
     )
 
-    return {
-        "human_decision": decision
-    }
+    return {"human_decision": decision}

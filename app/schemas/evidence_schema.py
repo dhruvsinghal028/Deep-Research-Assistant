@@ -1,7 +1,3 @@
-"""Evidence and fact schemas."""
-
-# TODO: Define evidence schemas
-
 """
 Pydantic schemas for evidence extraction and evidence sufficiency checking.
 """
@@ -20,17 +16,11 @@ class EvidenceItem(BaseModel):
         description="Unique identifier for the evidence item, such as E1."
     )
 
-    source_id: str = Field(
-        description="The source this evidence item came from."
-    )
+    source_id: str = Field(description="The source this evidence item came from.")
 
-    source_url: str = Field(
-        description="URL of the source supporting the claim."
-    )
+    source_url: str = Field(description="URL of the source supporting the claim.")
 
-    claim: str = Field(
-        description="The factual claim extracted from the source."
-    )
+    claim: str = Field(description="The factual claim extracted from the source.")
 
     supporting_text: str = Field(
         description="Exact or near-exact text supporting the claim."
@@ -46,9 +36,7 @@ class ResearchAnalysis(BaseModel):
     Structured analysis created from evidence.
     """
 
-    summary: str = Field(
-        description="Short summary of the current analysis."
-    )
+    summary: str = Field(description="Short summary of the current analysis.")
 
     evidence: list[EvidenceItem] = Field(
         description="List of source-backed evidence items."
@@ -79,6 +67,4 @@ class GapCheck(BaseModel):
         description="Important missing information or unanswered constraints.",
     )
 
-    reason: str = Field(
-        description="Reason for the gap-check decision."
-    )
+    reason: str = Field(description="Reason for the gap-check decision.")

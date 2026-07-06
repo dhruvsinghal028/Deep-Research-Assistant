@@ -1,13 +1,8 @@
-"""Research report schemas."""
-
-# TODO: Define report schemas
-
-
 """
 Pydantic schemas for synthesis and report verification.
 """
 
-from typing import Optional, Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -17,13 +12,9 @@ class ResearchSynthesis(BaseModel):
     Final reasoning layer before writing the report.
     """
 
-    short_answer: str = Field(
-        description="Brief direct answer to the user's query."
-    )
+    short_answer: str = Field(description="Brief direct answer to the user's query.")
 
-    key_findings: list[str] = Field(
-        description="Key findings from the analysis."
-    )
+    key_findings: list[str] = Field(description="Key findings from the analysis.")
 
     recommendation: Optional[str] = Field(
         default=None,

@@ -1,8 +1,3 @@
-"""Report generation prompt templates."""
-
-# TODO: Define prompts for report writing and synthesis
-
-
 """
 Prompt templates for synthesis, report writing, and report verification.
 
@@ -10,7 +5,6 @@ Used by:
 - app/nodes/synthesis.py
 - app/nodes/report.py
 """
-
 
 SYNTHESIS_PROMPT = """
 You are a synthesis agent.

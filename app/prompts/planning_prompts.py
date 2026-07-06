@@ -1,14 +1,9 @@
-"""Research planning prompt templates."""
-
-# TODO: Define prompts for research planning and task breakdown
-
 """
 Prompt templates for research planning.
 
 Used by:
 - app/nodes/planning.py
 """
-
 
 CREATE_RESEARCH_PLAN_PROMPT = """
 You are a research planning agent.
