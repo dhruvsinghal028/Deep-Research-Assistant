@@ -41,6 +41,7 @@ Resume and start actual research:
 }
 """
 
+import traceback
 from typing import Any
 from uuid import uuid4
 
@@ -50,7 +51,6 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field, model_validator
 
 from app.graph.graph_builder import build_research_graph
-
 
 router = APIRouter()
 
@@ -161,10 +161,7 @@ def _serialise_value(value: Any) -> Any:
             pass
 
     if isinstance(value, dict):
-        return {
-            str(key): _serialise_value(item)
-            for key, item in value.items()
-        }
+        return {str(key): _serialise_value(item) for key, item in value.items()}
 
     if isinstance(value, list):
         return [_serialise_value(item) for item in value]
@@ -208,9 +205,7 @@ def _build_api_response(
 
     if interrupt_payloads:
         state_without_interrupts = {
-            key: value
-            for key, value in graph_result.items()
-            if key != "__interrupt__"
+            key: value for key, value in graph_result.items() if key != "__interrupt__"
         }
 
         return {
@@ -322,6 +317,7 @@ def research(request: ResearchRequest) -> dict[str, Any]:
         return _resume_research(request)
 
     except Exception as exc:
+        traceback.print_exc()
         raise HTTPException(
             status_code=500,
             detail={

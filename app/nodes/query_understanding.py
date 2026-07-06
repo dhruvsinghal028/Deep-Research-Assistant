@@ -1,20 +1,11 @@
-"""Query understanding and parsing node."""
-
-# TODO: Implement query understanding logic
-
-
-"""
-Query understanding node.
+"""Query understanding and parsing node.
 
 This node classifies the user query into one of the supported research use cases
 and extracts constraints, freshness requirement, and preferred output format.
 """
 
 from app.graph.state import ResearchState
-from app.prompts.query_prompts import (
-    QUERY_TYPE_GUIDE,
-    QUERY_UNDERSTANDING_PROMPT,
-)
+from app.prompts.query_prompts import QUERY_TYPE_GUIDE, QUERY_UNDERSTANDING_PROMPT
 from app.schemas.query_schema import QueryUnderstanding
 from app.services.llm_service import get_structured_llm
 

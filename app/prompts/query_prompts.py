@@ -1,14 +1,9 @@
-"""Query understanding prompt templates."""
-
-# TODO: Define prompts for query parsing and understanding
-
 """
 Prompt templates for query understanding.
 
 Used by:
 - app/nodes/query_understanding.py
 """
-
 
 QUERY_TYPE_GUIDE = """
 Classify the user query into exactly one of these query_type values:

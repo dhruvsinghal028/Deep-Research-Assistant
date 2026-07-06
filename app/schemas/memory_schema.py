@@ -1,7 +1,3 @@
-"""Memory and context schemas."""
-
-# TODO: Define memory and context schemas
-
 """
 Pydantic schemas for long-term memory.
 

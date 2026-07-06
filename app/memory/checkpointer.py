@@ -1,8 +1,6 @@
 """
 PostgreSQL checkpointer for LangGraph.
 
-This module creates a durable LangGraph checkpointer backed by Neon/PostgreSQL.
-
 Checkpointing is used for:
 - human-in-the-loop interrupt/resume
 - thread-scoped graph state persistence
@@ -19,7 +17,6 @@ from langgraph.checkpoint.postgres import PostgresSaver
 from psycopg.rows import dict_row
 
 from app.config import settings
-
 
 _checkpointer: Any | None = None
 _postgres_connection: Any | None = None
@@ -41,9 +38,7 @@ def get_checkpointer() -> PostgresSaver:
         return _checkpointer
 
     if not settings.database_url:
-        raise ValueError(
-            "DATABASE_URL is required for PostgreSQL checkpointing."
-        )
+        raise ValueError("DATABASE_URL is required for PostgreSQL checkpointing.")
 
     _postgres_connection = psycopg.connect(
         settings.database_url,

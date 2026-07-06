@@ -1,8 +1,3 @@
-"""Query request and response schemas."""
-
-# TODO: Define query schemas
-
-
 """
 Pydantic schemas for query understanding.
 
@@ -29,9 +24,7 @@ class QueryUnderstanding(BaseModel):
         "academic_research",
         "travel_planning",
         "general_search",
-    ] = Field(
-        description="The classified research use case for the user query."
-    )
+    ] = Field(description="The classified research use case for the user query.")
 
     constraints: dict[str, Any] = Field(
         default_factory=dict,
@@ -45,9 +38,7 @@ class QueryUnderstanding(BaseModel):
         "latest_required",
         "recent_preferred",
         "timeless_ok",
-    ] = Field(
-        description="How current the researched information needs to be."
-    )
+    ] = Field(description="How current the researched information needs to be.")
 
     output_format: Literal[
         "ranked_comparison",
@@ -55,6 +46,4 @@ class QueryUnderstanding(BaseModel):
         "academic_summary",
         "travel_itinerary",
         "general_report",
-    ] = Field(
-        description="The most suitable final response/report format."
-    )
+    ] = Field(description="The most suitable final response/report format.")

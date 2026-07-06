@@ -1,9 +1,4 @@
-"""Report export service supporting multiple formats."""
-
-# TODO: Implement report export to Markdown, PDF, JSON
-
-"""
-Report export service.
+"""Report export service supporting multiple formats.
 
 This module contains helper functions for exporting generated reports.
 

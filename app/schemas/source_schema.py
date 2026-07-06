@@ -36,13 +36,9 @@ class SourceCandidate(BaseModel):
         ),
     )
 
-    title: str = Field(
-        description="Title of the source."
-    )
+    title: str = Field(description="Title of the source.")
 
-    url: str = Field(
-        description="URL of the source."
-    )
+    url: str = Field(description="URL of the source.")
 
     snippet: str | None = Field(
         default=None,
@@ -64,9 +60,7 @@ class SourceCandidate(BaseModel):
         description="Published or updated date of the source, if available.",
     )
 
-    reason_selected: str = Field(
-        description="Reason why this source was selected."
-    )
+    reason_selected: str = Field(description="Reason why this source was selected.")
 
 
 class SourceSelectionList(BaseModel):
@@ -86,31 +80,21 @@ class ScoredSource(BaseModel):
     This schema is used after selected sources are normalised into extracted_sources.
     """
 
-    source_id: str = Field(
-        description="Unique identifier for the source."
-    )
+    source_id: str = Field(description="Unique identifier for the source.")
 
     task_id: str | None = Field(
         default=None,
-        description=(
-            "Primary task_id this source supports, if available."
-        ),
+        description=("Primary task_id this source supports, if available."),
     )
 
     supported_task_ids: list[str] = Field(
         default_factory=list,
-        description=(
-            "List of task IDs this source supports, if available."
-        ),
+        description=("List of task IDs this source supports, if available."),
     )
 
-    title: str = Field(
-        description="Title of the source."
-    )
+    title: str = Field(description="Title of the source.")
 
-    url: str = Field(
-        description="URL of the source."
-    )
+    url: str = Field(description="URL of the source.")
 
     content: str = Field(
         description="Normalised source content used for evidence analysis."
@@ -139,9 +123,7 @@ class ScoredSource(BaseModel):
         description="Whether this source should be kept for evidence analysis."
     )
 
-    reason: str = Field(
-        description="Reason for keeping or rejecting the source."
-    )
+    reason: str = Field(description="Reason for keeping or rejecting the source.")
 
 
 class ScoredSourceList(BaseModel):

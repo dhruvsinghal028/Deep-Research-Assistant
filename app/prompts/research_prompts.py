@@ -1,14 +1,9 @@
-"""Research execution prompt templates."""
-
-# TODO: Define prompts for task execution and analysis
-
 """
 Prompt templates for research task decomposition and search query generation.
 
 Used by:
 - app/nodes/research_tasks.py
 """
-
 
 TASK_DECOMPOSITION_PROMPT = """
 You are a research orchestration agent.

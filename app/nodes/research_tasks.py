@@ -1,9 +1,4 @@
-"""Research execution tasks node."""
-
-# TODO: Implement research task execution
-
-"""
-Research task and query generation nodes.
+"""Research execution tasks node.
 
 This file contains nodes for:
 - decomposing the approved plan into tasks
@@ -19,6 +14,7 @@ from app.prompts.research_prompts import (
     TASK_DECOMPOSITION_PROMPT,
 )
 from app.schemas.research_schema import ResearchTaskList, SearchQueryList
+
 # from app.services.llm_service import get_llm
 from app.services.llm_service import get_structured_llm
 
@@ -50,9 +46,7 @@ def decompose_plan_into_tasks(state: ResearchState) -> dict:
     # result = llm.with_structured_output(ResearchTaskList).invoke(prompt)
     result = get_structured_llm(ResearchTaskList).invoke(prompt)
 
-    return {
-        "research_tasks": [task.model_dump() for task in result.tasks]
-    }
+    return {"research_tasks": [task.model_dump() for task in result.tasks]}
 
 
 def generate_search_queries(state: ResearchState) -> dict:
@@ -92,9 +86,8 @@ def generate_search_queries(state: ResearchState) -> dict:
 
     queries = [query.model_dump() for query in result.queries]
 
-    return {
-        "search_queries": queries[:max_queries]
-    }
+    return {"search_queries": queries[:max_queries]}
+
 
 def apply_search_budget(state: ResearchState) -> dict:
     """
@@ -150,9 +143,8 @@ def apply_search_budget(state: ResearchState) -> dict:
 
     budget = route_budget_overrides.get(route, default_budget)
 
-    return {
-        "search_budget": budget
-    }
+    return {"search_budget": budget}
+
 
 def generate_followup_queries(state: ResearchState) -> dict:
     """

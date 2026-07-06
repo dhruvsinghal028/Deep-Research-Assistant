@@ -1,8 +1,4 @@
-"""LangGraph workflow graph construction."""
-
-"""
-LangGraph builder for the Deep Research Assistant workflow.
-
+"""LangGraph workflow graph construction.
 This file wires together:
 - state
 - nodes
@@ -21,7 +17,6 @@ from langgraph.graph import END, START, StateGraph
 from app.graph.edges import route_after_gap_check, route_after_plan_review
 from app.graph.state import ResearchState
 from app.memory.checkpointer import get_checkpointer
-
 from app.nodes.evidence import analyse_evidence, gap_check
 from app.nodes.human_review import human_plan_review_interrupt
 from app.nodes.planning import create_or_revise_research_plan

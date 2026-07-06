@@ -1,9 +1,4 @@
-"""LangGraph edge conditions and routing logic."""
-
-# TODO: Implement conditional edges and routing
-
-"""
-Conditional edge functions for the Deep Research Assistant LangGraph workflow.
+"""LangGraph edge conditions and routing logic.
 
 This file contains routing functions used by graph_builder.py.
 These functions do not call LLMs or external services.
@@ -74,4 +69,3 @@ def route_after_gap_check(state: ResearchState) -> str:
         return "generate_followup_queries"
 
     return "synthesise_findings"
-

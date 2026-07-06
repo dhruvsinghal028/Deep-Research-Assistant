@@ -1,9 +1,4 @@
-"""Research planning node."""
-
-# TODO: Implement research planning logic
-
-"""
-Planning node.
+"""Research planning node.
 
 This node creates the first research plan or revises an existing plan
 based on human feedback.
@@ -15,6 +10,7 @@ from app.prompts.planning_prompts import (
     REVISE_RESEARCH_PLAN_PROMPT,
 )
 from app.schemas.plan_schema import ResearchPlan
+
 # from app.services.llm_service import get_llm
 from app.services.llm_service import get_structured_llm
 
@@ -51,8 +47,7 @@ def create_or_revise_research_plan(state: ResearchState) -> dict:
     current_plan_version = state.get("plan_version", 0)
 
     is_revision = (
-        human_decision is not None
-        and human_decision.get("action") == "EDIT_PLAN"
+        human_decision is not None and human_decision.get("action") == "EDIT_PLAN"
     )
 
     if is_revision:
